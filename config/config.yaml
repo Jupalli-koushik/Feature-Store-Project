@@ -1,0 +1,55 @@
+# Feature Store Configuration
+# Environment-based settings for development, staging, and production
+
+project_name: "Feature_Store_PySpark_DeltaLake"
+version: "1.0.0"
+
+# Data Paths (relative to project root)
+data:
+  raw_path: "data/raw"
+  bronze_path: "data/delta_store/bronze"
+  silver_path: "data/delta_store/silver"
+  gold_path: "data/delta_store/gold"
+  metadata_path: "data/metadata"
+
+# Spark Configuration
+spark:
+  app_name: "FeatureStore_Enterprise"
+  log_level: "ERROR"
+  python_version: "3.10"
+  configs:
+    # Windows-specific optimizations
+    spark.driver.bindAddress: "127.0.0.1"
+    spark.driver.host: "127.0.0.1"
+    spark.sql.execution.arrow.pyspark.enabled: "false"
+    # Delta Lake
+    spark.sql.extensions: "io.delta.sql.DeltaSparkSessionExtension"
+    spark.sql.catalog.spark_catalog: "org.apache.spark.sql.delta.catalog.DeltaCatalog"
+    # Performance
+    spark.sql.shuffle.partitions: "4"
+    spark.default.parallelism: "4"
+
+# Data Quality
+data_quality:
+  validate_schema: true
+  check_nulls: true
+  check_duplicates: true
+  record_metrics: true
+
+# Feature Store
+feature_store:
+  enable_scd_type2: true
+  enable_monitoring: true
+  enable_lineage: true
+
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/feature_store.log"
+
+# Processing
+processing:
+  batch_size: 1000
+  timeout_seconds: 3600
+  enable_incremental_load: true

@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  feature-store:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: feature-store-pipeline
+    environment:
+      - PYSPARK_PYTHON=/usr/local/bin/python
+      - PYSPARK_DRIVER_PYTHON=/usr/local/bin/python
+      - LOG_LEVEL=INFO
+    volumes:
+      - ./data:/opt/feature_store/data
+      - ./logs:/opt/feature_store/logs
+      - ./config:/opt/feature_store/config
+    ports:
+      - "4040:4040"  # Spark UI
+    command: python src/orchestrator.py
+    networks:
+      - feature-network
+
+  # Optional: Spark History Server
+  spark-history-server:
+    image: bde2020/spark-history-server:latest
+    container_name: spark-history-server
+    environment:
+      - SPARK_HOME=/spark
+    volumes:
+      - ./data/spark_history:/spark/data
+    ports:
+      - "18080:18080"
+    networks:
+      - feature-network
+
+networks:
+  feature-network:
+    driver: bridge
